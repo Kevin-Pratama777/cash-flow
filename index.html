@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cash Flow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EDF1EF;--card:#fff;--ink:#12302F;--mut:#5E7573;--line:#D5DEDB;--pri:#0F4C4A;--onpri:#fff;--inc:#17855A;--exp:#D2405A;--warn:#C98A00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1716;--card:#14221F;--ink:#E4EFEC;--mut:#8FA7A3;--line:#243532;--pri:#3FB59B;--onpri:#062321;--inc:#4CCB93;--exp:#F0788C;--warn:#F2B83A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1716;--card:#14221F;--ink:#E4EFEC;--mut:#8FA7A3;--line:#243532;--pri:#3FB59B;--onpri:#062321;--inc:#4CCB93;--exp:#F0788C;--warn:#F2B83A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#app{max-width:520px;margin:0 auto;padding:14px 14px 150px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:20px;font-weight:800;margin:0}h2{font-size:16px;margin:18px 0 8px;font-weight:800}
+.mn{display:flex;align-items:center;gap:6px;font-weight:600}.mn button{width:32px;height:32px;padding:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.p{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 10px}
+label{font-size:13px;color:var(--mut);font-weight:600}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.big{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.g{flex:1}
+.mut{color:var(--mut);font-size:13px}.inc{color:var(--inc)}.exp{color:var(--exp)}
+.chip{border-radius:10px;padding:8px 12px;font-weight:600;margin-top:10px}
+.ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:520px}nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 2px;font-size:12px;color:var(--mut)}nav button.on{color:var(--pri);font-weight:800}
+#fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:30px;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sh{background:var(--bg);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1}.seg .on{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.grid button{padding:8px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}.grid button span{font-size:22px}.grid .on,.sub .on{outline:2px solid var(--pri)}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#amt{font-size:28px;font-weight:800}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;max-width:90%;z-index:30;display:none;font-weight:600}
+.scroll{overflow-x:auto}.tag{font-size:12px;color:var(--pri);margin-right:6px}
+.x{border:0;background:none;color:var(--mut);font-size:12px;padding:4px}
+textarea{min-height:140px;font:12px monospace}
+</style></head><body>
+<div id="app"><header id="hd"></header><main id="main"></main></div>
+<button id="fab" class="p" aria-label="Add transaction" onclick="qopen()">+</button>
+<nav><div id="nv"></div></nav>
+<div id="ov" onclick="if(event.target===this)closeS()"><div id="sh"></div></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),G=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
+const num=s=>+String(s||'').replace(/\D/g,'');
+const fmt=el=>{const v=num(el.value);el.value=v?v.toLocaleString('id-ID'):''};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const KEY='cashflow-v1';let S,v='home',F={q:'',a:'',c:'',g:'',p:'bulan',f:'',to:''};
+const nowISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+let m=nowISO().slice(0,7);
+const TYPES={cash:['Cash','💵'],bank:['Bank Account','🏦'],ew:['E-Wallet','📱'],cc:['Credit Card / Debt','💳']};
+function seed(){const C=(n,i,c,t,p)=>({id:uid(),n,i,c,t,p:p||null});const mk=C('Food & Drink','🍜','#E4572E','e');
+ return{acc:[{id:'a1',n:'Cash',ty:'cash',s:0,c:'#17855A'},{id:'a2',n:'Bank Account',ty:'bank',s:0,c:'#2E86AB'}],
+ cat:[mk,C('Restaurants','🍽️','#E4572E','e',mk.id),C('Groceries','🥬','#E4572E','e',mk.id),C('Transport','🚌','#2E86AB','e'),C('Shopping','🛍️','#A44A9C','e'),C('Bills','🧾','#D99A00','e'),C('Entertainment','🎬','#5B8E3E','e'),C('Health','💊','#D2405A','e'),C('Other','✨','#6B7F7C','e'),C('Salary','💼','#17855A','i'),C('Bonus','🎁','#2E86AB','i'),C('Other income','💰','#6B7F7C','i')],
+ tx:[],bud:{},rec:[],last:'a1'}}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.acc)S=seed();S.pots=S.pots||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tt;function toast(t){const e=G('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3800)}
+function sheet(h){G('sh').innerHTML=h;G('ov').style.display='flex'}function closeS(){G('ov').style.display='none'}
+const cat=id=>S.cat.find(c=>c.id===id)||{n:'?',i:'❔',c:'#888'};const acc=id=>S.acc.find(a=>a.id===id)||{n:'?'};
+const bal=a=>a.s+S.tx.reduce((s,x)=>s+(x.t==='i'&&x.a===a.id?x.amt:x.t==='e'&&x.a===a.id?-x.amt:x.t==='t'?(x.a===a.id?-x.amt:0)+(x.to===a.id?x.amt:0):0),0);
+const sum=(l,t)=>l.filter(x=>x.t===t).reduce((s,x)=>s+x.amt,0);
+const inM=x=>x.d.slice(0,7)===m;
+const pf=p=>Object.values(p.f).reduce((s,x)=>s+x,0);const alloc=id=>S.pots.reduce((s,p)=>s+(p.f[id]||0),0);
+const spent=(id,mo)=>S.tx.filter(x=>x.t==='e'&&x.cat===id&&x.d.slice(0,7)===mo).reduce((s,x)=>s+x.amt,0);
+const opts=(l,sel,f)=>l.map(o=>`<option value="${o.id}"${o.id===sel?' selected':''}>${esc(f(o))}</option>`).join('');
+const tops=t=>S.cat.filter(c=>!c.p&&(!t||c.t===t));
+function del(fn,b){if(b.dataset.s){fn()}else{b.dataset.s=1;const o=b.textContent;b.textContent='Confirm?';setTimeout(()=>{b.dataset.s='';b.textContent=o},2500)}}
+/* ---- navigasi ---- */
+const NAV=[['home','Home'],['hist','History'],['bud','Budget'],['acc','Accounts'],['pot','Pots'],['more','More']];
+function mm(d){let[y,o]=m.split('-').map(Number);o+=d;if(o<1){o=12;y--}if(o>12){o=1;y++}m=y+'-'+String(o).padStart(2,'0');render()}
+const mlabel=()=>{const[y,o]=m.split('-').map(Number);return new Date(y,o-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+function render(){
+ G('nv').innerHTML=NAV.map(n=>`<button class="${v===n[0]?'on':''}" onclick="v='${n[0]}';render()">${n[1]}</button>`).join('');
+ G('hd').innerHTML=`<h1>Cash Flow</h1>`+(['home','hist','bud'].includes(v)?`<div class="mn"><button onclick="mm(-1)" aria-label="Previous month">‹</button>${mlabel()}<button onclick="mm(1)" aria-label="Next month">›</button></div>`:'');
+ G('main').innerHTML=({home,hist,bud,acc:accV,pot:potV,more})[v]();if(v==='hist')rl();scrollTo(0,0)}
+/* ---- beranda ---- */
+function home(){
+ const tx=S.tx.filter(inM),inc=sum(tx,'i'),exp=sum(tx,'e'),net=inc-exp,free=S.acc.reduce((s,a)=>s+bal(a)-alloc(a.id),0);
+ const sl=tops('e').map(c=>({c,v:spent(c.id,m)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);let cum=0;
+ const pie=sl.length?`<div class="row"><svg viewBox="0 0 36 36" width="130" height="130" role="img" aria-label="Expense breakdown"><circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--line)" stroke-width="5"/>${sl.map(x=>{const p=x.v/exp*100,s=`<circle cx="18" cy="18" r="15.9155" fill="none" stroke="${x.c.c}" stroke-width="5" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-cum}"/>`;cum+=p;return s}).join('')}</svg>
+ <div class="g">${sl.map(x=>`<div class="row sp mut" style="margin:3px 0"><span><b style="color:${x.c.c}">●</b> ${esc(x.c.n)} ${Math.round(x.v/exp*100)}%</span><span>${rp(x.v)}</span></div>`).join('')}</div></div>`:'<p class="mut">No expenses this month yet. Tap + to add one.</p>';
+ const[y,o]=m.split('-').map(Number),n=new Date(y,o,0).getDate(),I=Array(n+1).fill(0),E=Array(n+1).fill(0);
+ tx.forEach(x=>{const d=+x.d.slice(8,10);if(x.t==='i')I[d]+=x.amt;if(x.t==='e')E[d]+=x.amt});const mx=Math.max(1,...I,...E);
+ let bars='';for(let d=1;d<=n;d++){const w=(d-1)*12+1,hi=I[d]/mx*70,he=E[d]/mx*70;bars+=`<rect x="${w}" y="${74-hi}" width="5" height="${hi}" fill="var(--inc)" rx="1"/><rect x="${w+5}" y="${74-he}" width="5" height="${he}" fill="var(--exp)" rx="1"/>`+(d%5==1?`<text x="${w}" y="88" font-size="8" fill="var(--mut)">${d}</text>`:'')}
+ return`<div class="c"><div class="mut">Unallocated funds</div><div class="big">${rp(free)}</div>
+ <div class="chip" style="background:color-mix(in srgb,var(${net>=0?'--inc':'--exp'}) 14%,transparent);color:var(${net>=0?'--inc':'--exp'})">Net cash flow ${net>=0?'+':''}${rp(net)} ${net>=0?'(surplus)':'(deficit)'}</div>
+ <div class="row" style="margin-top:12px"><div class="g"><div class="mut">Income</div><b class="inc">${rp(inc)}</b></div><div class="g"><div class="mut">Expenses</div><b class="exp">${rp(exp)}</b></div></div></div>
+ <div class="c"><b>Spending by category</b><div style="margin-top:8px">${pie}</div></div>
+ <div class="c"><b>Daily income vs. expenses</b><div class="scroll"><svg viewBox="0 0 ${n*12+2} 92" style="min-width:${n*12}px;width:100%" role="img" aria-label="Daily trend">${bars}</svg></div></div>`}
+/* ---- riwayat ---- */
+function hist(){const tags=[...new Set(S.tx.flatMap(x=>x.tags||[]))];
+ return`<div class="c"><input placeholder="Search notes..." value="${esc(F.q)}" oninput="F.q=this.value;rl()" aria-label="Search">
+ <div class="row"><select onchange="F.p=this.value;render()"><option value="bulan"${F.p==='bulan'?' selected':''}>This month</option><option value="tahun"${F.p==='tahun'?' selected':''}>This year</option><option value="semua"${F.p==='semua'?' selected':''}>All time</option><option value="rentang"${F.p==='rentang'?' selected':''}>Custom range</option></select>
+ <select onchange="F.a=this.value;rl()"><option value="">All accounts</option>${opts(S.acc,F.a,a=>a.n)}</select></div>
+ ${F.p==='rentang'?`<div class="row"><input type="date" value="${F.f}" onchange="F.f=this.value;rl()"><input type="date" value="${F.to}" onchange="F.to=this.value;rl()"></div>`:''}
+ <div class="row"><select onchange="F.c=this.value;rl()"><option value="">All categories</option>${opts(S.cat.filter(c=>!c.p),F.c,c=>c.n)}</select>
+ <select onchange="F.g=this.value;rl()"><option value="">All tags</option>${tags.map(t=>`<option${t===F.g?' selected':''}>${esc(t)}</option>`).join('')}</select></div></div><div id="lst"></div>`}
+function rl(){const q=F.q.toLowerCase();
+ const l=S.tx.filter(x=>(F.p==='bulan'?inM(x):F.p==='tahun'?x.d.slice(0,4)===m.slice(0,4):F.p==='rentang'?(!F.f||x.d.slice(0,10)>=F.f)&&(!F.to||x.d.slice(0,10)<=F.to):true)
+ &&(!F.a||x.a===F.a||x.to===F.a)&&(!F.c||x.cat===F.c)&&(!F.g||(x.tags||[]).includes(F.g))&&(!q||(x.note||'').toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
+ G('lst').innerHTML=`<p class="mut">${l.length} transactions · income ${rp(sum(l,'i'))} · expenses ${rp(sum(l,'e'))}</p>`+(l.map(x=>{const c=x.t==='t'?{i:'⇄',c:'#6B7F7C',n:'Transfer'}:cat(x.cat),s=x.sub?' › '+cat(x.sub).n:'';
+ return`<div class="c row"><div class="ic" style="background:${c.c}33">${c.i}</div><div class="g"><b>${x.t==='t'?`${esc(acc(x.a).n)} → ${esc(acc(x.to).n)}`:esc(c.n+s)}</b><div class="mut">${x.d.replace('T',' ')} · ${esc(acc(x.a).n)}${x.pot&&S.pots.find(p=>p.id===x.pot)?' · pot '+esc(S.pots.find(p=>p.id===x.pot).n):''}</div>${x.note?`<div>${esc(x.note)}</div>`:''}<div>${(x.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div></div>
+ <div style="text-align:right"><b class="${x.t==='i'?'inc':x.t==='e'?'exp':''}">${x.t==='e'?'-':x.t==='i'?'+':''}${rp(x.amt)}</b><br><button class="x" onclick="del(()=>tdel('${x.id}'),this)">Delete</button></div></div>`}).join('')||'<p class="mut">No matching transactions.</p>')}
+/* ---- catat transaksi ---- */
+let Q;
+function qopen(t){Q={t:t||'e',pot:'',cat:null,sub:null,a:S.acc.find(a=>a.id===S.last)?S.last:S.acc[0]&&S.acc[0].id,to:null,amt:'',note:'',tags:'',d:nowISO()};qr()}
+function qsync(){if(!G('amt'))return;Q.amt=G('amt').value;Q.note=G('qn').value;Q.tags=G('qt').value;Q.d=G('qd').value;Q.a=G('qac').value;if(G('qto'))Q.to=G('qto').value;if(G('qp'))Q.pot=G('qp').value}
+function qset(k,x){qsync();Q[k]=x;if(k==='t'){Q.cat=null;Q.sub=null}if(k==='cat')Q.sub=null;if(k==='a')Q.pot='';qr()}
+function qr(){const cs=tops(Q.t==='t'?'':Q.t),subs=S.cat.filter(c=>c.p&&c.p===Q.cat),T=Q.t==='t';
+ sheet(`<div class="seg">${[['e','Expense'],['i','Income'],['t','Transfer']].map(a=>`<button class="${Q.t===a[0]?'on':''}" onclick="qset('t','${a[0]}')">${a[1]}</button>`).join('')}</div>
+ <label for="amt">Amount</label><input id="amt" inputmode="numeric" placeholder="0" value="${esc(Q.amt)}" oninput="fmt(this)">
+ ${T?'':`<label>Category</label><div class="grid">${cs.map(c=>`<button class="${Q.cat===c.id?'on':''}" onclick="qset('cat','${c.id}')"><span>${c.i}</span>${esc(c.n)}</button>`).join('')}</div>${subs.length?`<div class="sub">${subs.map(c=>`<button class="${Q.sub===c.id?'on':''}" onclick="qset('sub','${c.id}')">${c.i} ${esc(c.n)}</button>`).join('')}</div>`:''}`}
+ <label for="qac">${T?'From account':'Account'}</label><select id="qac" onchange="qset('a',this.value)">${opts(S.acc,Q.a,a=>a.n)}</select>${Q.t==='e'&&S.pots.some(p=>(p.f[Q.a]||0)>0)?`<label for="qp">Pay from pot (optional)</label><select id="qp"><option value="">No pot</option>${S.pots.filter(p=>(p.f[Q.a]||0)>0).map(p=>`<option value="${p.id}"${Q.pot===p.id?' selected':''}>${p.i} ${esc(p.n)} (${rp(p.f[Q.a])})</option>`).join('')}</select>`:''}
+ ${T?`<label for="qto">To account</label><select id="qto">${opts(S.acc,Q.to||(S.acc.find(a=>a.id!==Q.a)||{}).id,a=>a.n)}</select>`:''}
+ <label for="qd">Date & time</label><input id="qd" type="datetime-local" value="${Q.d}">
+ <label for="qn">Note (max. 100 characters)</label><input id="qn" maxlength="100" value="${esc(Q.note)}">
+ <label for="qt">Tags (e.g. #bali-trip #holiday)</label><input id="qt" value="${esc(Q.tags)}">
+ <button class="p" style="width:100%;padding:13px" onclick="qsave()">Save transaction</button>`);if(!Q.amt)G('amt').focus()}
+function qsave(){qsync();const amt=num(Q.amt),T=Q.t==='t';
+ if(!amt)return toast('Enter an amount first');if(!T&&!Q.cat)return toast('Select a category');if(T&&Q.to===Q.a)return toast('Source and destination accounts must differ');
+ const x={id:uid(),t:Q.t,a:Q.a,amt,cat:T?null:Q.cat,sub:Q.sub,to:T?Q.to:null,d:Q.d||nowISO(),note:Q.note.trim(),tags:Q.tags.split(/[\s,]+/).map(t=>t.replace(/^#/,'').toLowerCase()).filter(Boolean)};
+ if(x.t==='e'&&Q.pot){const p=S.pots.find(y=>y.id===Q.pot);if(p){if((p.f[x.a]||0)<amt)return toast('Insufficient funds in pot');p.f[x.a]-=amt;x.pot=p.id}}S.tx.push(x);S.last=x.a;save();closeS();render();let msg='Saved';
+ if(x.t==='e'&&S.bud[x.cat]){const lim=S.bud[x.cat],af=spent(x.cat,x.d.slice(0,7)),be=af-amt;
+  if(af>lim&&be<=lim)msg=`Budget for ${cat(x.cat).n} exceeded (${rp(af)} of ${rp(lim)})`;else if(af>lim*.9&&be<=lim*.9)msg=`Budget for ${cat(x.cat).n} almost used (${Math.round(af/lim*100)}%)`}
+ toast(msg)}
+/* ---- anggaran ---- */
+function bud(){const L=tops('e').filter(c=>S.bud[c.id]);return`<button class="p" style="width:100%;padding:13px;margin-bottom:10px" onclick="badd()">+ Add monthly budget limit</button>`+(L.map(c=>{const sp=spent(c.id,m),lim=S.bud[c.id]||0,p=lim?sp/lim*100:0,col=p>90?'--exp':p>70?'--warn':'--inc';
+ return`<div class="c"><div class="row sp"><b>${c.i} ${esc(c.n)}</b><span class="mut">${rp(sp)}${lim?' / '+rp(lim):''}</span></div>
+ ${lim?`<div class="bar"><i style="width:${Math.min(100,p)}%;background:var(${col})"></i></div><div class="mut" style="color:var(${col})">${p>100?'Over by '+rp(sp-lim):'Remaining '+rp(lim-sp)} (${Math.round(p)}%)</div>`:''}
+ <label for="b${c.id}">Monthly limit (Rp)</label><input id="b${c.id}" inputmode="numeric" placeholder="No limit" value="${lim?lim.toLocaleString('id-ID'):''}" oninput="fmt(this)" onchange="sb('${c.id}',this.value)"></div>`}).join('')||'<p class="mut">No budget limits yet. Tap the button above to set one.</p>')}
+function badd(){const c=tops('e').filter(x=>!S.bud[x.id]);if(!c.length)return toast('Every category already has a limit');sheet(`<h2 style="margin-top:0">New budget limit</h2><label for="bc">Category</label><select id="bc">${opts(c,'',x=>x.i+' '+x.n)}</select><label for="bl">Monthly limit (Rp)</label><input id="bl" inputmode="numeric" placeholder="0" oninput="fmt(this)"><button class="p" style="width:100%;padding:13px" onclick="bsave()">Save limit</button>`)}
+function bsave(){const n=num(G('bl').value);if(!n)return toast('Enter a limit amount');S.bud[G('bc').value]=n;save();closeS();render();toast('Saved')}
+function sb(id,x){const n=num(x);if(n)S.bud[id]=n;else delete S.bud[id];save();render()}
+/* ---- akun ---- */
+function accV(){return`<div class="c"><div class="mut">Total balance across all accounts</div><div class="big">${rp(S.acc.reduce((s,a)=>s+bal(a),0))}</div></div><div class="row" style="margin-bottom:10px"><button class="p g" onclick="aadd()">+ New account</button><button class="g" onclick="qopen('t')">⇄ Transfer funds</button></div>`+S.acc.map(a=>{const b=bal(a);
+ return`<div class="c row"><div class="ic" style="background:${a.c}33;border:2px solid ${a.c}">${TYPES[a.ty][1]}</div><div class="g"><b>${esc(a.n)}</b><div class="mut">${TYPES[a.ty][0]}</div></div><div style="text-align:right"><b class="${b<0?'exp':''}">${rp(b)}</b><div class="mut">available ${rp(b-alloc(a.id))}</div><button class="x" onclick="del(()=>adel('${a.id}'),this)">Delete</button></div></div>`}).join('')+'<p class="mut">Transfers between accounts are neutral: they count as neither income nor expense.</p>'}
+function aadd(){sheet(`<h2 style="margin-top:0">New account</h2><label for="an">Account name</label><input id="an"><label for="at">Type</label><select id="at">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t[1]} ${t[0]}</option>`).join('')}</select>
+ <label for="as">Opening balance (Rp)</label><input id="as" inputmode="numeric" oninput="fmt(this)"><label for="ac">Color</label><input id="ac" type="color" value="#2E86AB"><button class="p" style="width:100%;padding:13px" onclick="asave()">Save account</button>`)}
+function asave(){const n=G('an').value.trim();if(!n)return toast('Enter an account name');S.acc.push({id:uid(),n,ty:G('at').value,s:num(G('as').value)*(G('at').value==='cc'?-1:1),c:G('ac').value});save();closeS();render()}
+function adel(id){if(S.tx.some(x=>x.a===id||x.to===id))return toast('This account has transactions. Delete them first');if(alloc(id)>0)return toast('This account still has funds in pots. Withdraw them first');if(S.acc.length<2)return toast('At least one account is required');S.acc=S.acc.filter(a=>a.id!==id);save();render()}
+/* ---- lainnya ---- */
+function more(){return`<h2 style="margin-top:0">Categories</h2>`+tops().map(c=>`<div class="c"><div class="row sp"><b>${c.i} ${esc(c.n)} <span class="mut">${c.t==='e'?'expense':'income'}</span></b><button class="x" onclick="del(()=>cdel('${c.id}'),this)">Delete</button></div>
+ ${S.cat.filter(s=>s.p===c.id).map(s=>`<div class="row sp mut" style="margin-top:4px"><span>↳ ${s.i} ${esc(s.n)}</span><button class="x" onclick="del(()=>cdel('${s.id}'),this)">Delete</button></div>`).join('')}</div>`).join('')+`<button onclick="cadd()">+ Category / subcategory</button>
+ <h2>Recurring transactions</h2>`+(S.rec.map(r=>`<div class="c row sp"><div><b>${esc(r.note||cat(r.cat).n)}</b><div class="mut">${rp(r.amt)} · ${{d:'daily',w:'weekly',m:'monthly',y:'yearly'}[r.fr]} · next ${r.next}</div></div><button class="x" onclick="del(()=>{S.rec=S.rec.filter(y=>y.id!=='${r.id}');save();render()},this)">Delete</button></div>`).join('')||'<p class="mut">None yet. Ideal for salary, rent, subscriptions, or installments.</p>')+`<button onclick="radd()">+ New schedule</button>
+ <h2>Local data</h2><p class="mut">All data is stored in this browser on your device, with no server.</p><div class="row"><button class="g" onclick="ex('csv')">Export CSV</button><button class="g" onclick="ex('json')">JSON backup</button><button class="g" onclick="rs()">Restore</button></div>
+ <h2>Appearance</h2><div class="seg">${['auto','light','dark'].map(t=>`<button onclick="th('${t}')">${{auto:'Auto',light:'Light',dark:'Dark'}[t]}</button>`).join('')}</div>`}
+function th(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
+function cadd(){sheet(`<h2 style="margin-top:0">New category</h2><label for="cn">Name</label><input id="cn"><label for="ci">Icon (emoji)</label><input id="ci" value="🏷️" maxlength="4"><label for="cc">Color</label><input id="cc" type="color" value="#2E86AB">
+ <label for="ct">Type</label><select id="ct"><option value="e">Expense</option><option value="i">Income</option></select><label for="cp">Parent (leave blank for a top-level category)</label><select id="cp"><option value="">— top-level category —</option>${opts(tops(),'',c=>c.n)}</select><button class="p" style="width:100%;padding:13px" onclick="csave()">Save category</button>`)}
+function csave(){const n=G('cn').value.trim();if(!n)return toast('Enter a category name');const p=G('cp').value;S.cat.push({id:uid(),n,i:G('ci').value||'🏷️',c:G('cc').value,t:p?cat(p).t:G('ct').value,p:p||null});save();closeS();render()}
+function cdel(id){if(S.tx.some(x=>x.cat===id||x.sub===id))return toast('This category is used by transactions');if(S.cat.some(c=>c.p===id))return toast('Delete its subcategories first');S.cat=S.cat.filter(c=>c.id!==id);delete S.bud[id];save();render()}
+function radd(){sheet(`<h2 style="margin-top:0">New schedule</h2><label for="rt">Type</label><select id="rt" onchange="rcat()"><option value="e">Expense</option><option value="i">Income</option></select><label for="ra">Amount</label><input id="ra" inputmode="numeric" oninput="fmt(this)">
+ <label for="rc">Category</label><select id="rc">${opts(tops('e'),'',c=>c.n)}</select><label for="rac">Account</label><select id="rac">${opts(S.acc,S.last,a=>a.n)}</select><label for="rn">Note</label><input id="rn" maxlength="100" placeholder="e.g. House rent">
+ <label for="rf">Repeat</label><select id="rf"><option value="m">Monthly</option><option value="w">Weekly</option><option value="d">Daily</option><option value="y">Yearly</option></select><label for="rd">Start date</label><input id="rd" type="date" value="${nowISO().slice(0,10)}"><button class="p" style="width:100%;padding:13px" onclick="rsave()">Save schedule</button>`)}
+function rcat(){G('rc').innerHTML=opts(tops(G('rt').value),'',c=>c.n)}
+function rsave(){const a=num(G('ra').value),d=G('rd').value;if(!a||!d)return toast('Enter an amount and date');S.rec.push({id:uid(),t:G('rt').value,amt:a,cat:G('rc').value,a:G('rac').value,note:G('rn').value.trim(),fr:G('rf').value,next:d,day:+d.slice(8,10)});save();closeS();runRec();render()}
+function adv(s,fr,day){let[y,o,d]=s.split('-').map(Number);if(fr==='d')d+=1;else if(fr==='w')d+=7;else if(fr==='m'){o+=1;y+=Math.floor((o-1)/12);o=(o-1)%12+1;d=Math.min(day,new Date(y,o,0).getDate())}else{y+=1;d=Math.min(day,new Date(y,o,0).getDate())}return new Date(Date.UTC(y,o-1,d)).toISOString().slice(0,10)}
+function runRec(){const today=nowISO().slice(0,10);let n=0;S.rec.forEach(r=>{let k=0;while(r.next<=today&&k++<400){S.tx.push({id:uid(),t:r.t,a:r.a,amt:r.amt,cat:r.cat,sub:null,to:null,d:r.next+'T08:00',note:(r.note||'')+' (recurring)',tags:[]});r.next=adv(r.next,r.fr,r.day);n++}});if(n){save();toast(n+' recurring transactions were recorded automatically')}}
+function ex(k){let t;if(k==='json')t=JSON.stringify(S);else{const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';t=['Date,Type,Account,To Account,Category,Subcategory,Amount,Note,Tags'].concat(S.tx.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d.replace('T',' '),{e:'Expense',i:'Income',t:'Transfer'}[x.t],acc(x.a).n,x.to?acc(x.to).n:'',x.cat?cat(x.cat).n:'',x.sub?cat(x.sub).n:'',x.amt,x.note,(x.tags||[]).join(' ')].map(q).join(','))).join('\n')}
+ sheet(`<h2 style="margin-top:0">${k==='json'?'Data backup (JSON)':'Export CSV'}</h2><p class="mut">Copy this text and paste it into a file or Google Sheets. A JSON backup can be restored with the Restore option.</p><textarea id="ext" readonly>${esc(t)}</textarea><button class="p" style="width:100%;padding:13px" onclick="cp()">Copy all</button>`)}
+function cp(){const e=G('ext');e.select();try{navigator.clipboard.writeText(e.value).then(()=>toast('Copied'),()=>{document.execCommand('copy');toast('Copied')})}catch(x){try{document.execCommand('copy');toast('Copied')}catch(y){toast('Select the text and copy it manually')}}}
+function rs(){sheet(`<h2 style="margin-top:0">Restore data</h2><p class="mut">Choose a .json file or paste its contents. All current data will be replaced.</p><input type="file" accept=".json,application/json" onchange="rf(this)"><textarea id="rt2" placeholder="Paste JSON backup here"></textarea><button class="p" style="width:100%;padding:13px" onclick="rdo()">Restore now</button>`)}
+function rf(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>G('rt2').value=r.result;r.readAsText(f)}
+function rdo(){try{const d=JSON.parse(G('rt2').value);if(!Array.isArray(d.acc)||!Array.isArray(d.tx)||!Array.isArray(d.cat))throw 0;S=d;S.bud=S.bud||{};S.rec=S.rec||[];S.pots=S.pots||[];save();closeS();render();toast('Data restored')}catch(e){toast('Invalid backup file')}}
+function tdel(id){const x=S.tx.find(y=>y.id===id),p=x&&x.pot&&S.pots.find(q=>q.id===x.pot);if(p)p.f[x.a]=(p.f[x.a]||0)+x.amt;S.tx=S.tx.filter(y=>y.id!==id);save();rl()}
+function potV(){const tot=S.acc.reduce((s,a)=>s+bal(a),0),ip=S.pots.reduce((s,p)=>s+pf(p),0);
+ return`<div class="c"><div class="mut">Total in pots</div><div class="big">${rp(ip)}</div><div class="mut" style="margin-top:6px">Unallocated: <b>${rp(tot-ip)}</b> of total balance ${rp(tot)}</div></div>
+ <div class="row" style="margin-bottom:10px"><button class="p g" onclick="potadd()">+ New pot</button><button class="g" onclick="pm('tr')">⇄ Move between pots</button></div>`+(S.pots.map(p=>`<div class="c"><div class="row"><div class="ic" style="background:${p.c}33;border:2px solid ${p.c}">${p.i}</div><div class="g"><b>${esc(p.n)}</b><div class="mut">${Object.entries(p.f).filter(e=>e[1]>0).map(e=>esc(acc(e[0]).n)+' '+rp(e[1])).join(' · ')||'Empty'}</div></div><b>${rp(pf(p))}</b></div>
+ <div class="row" style="margin-top:10px"><button class="g" onclick="pm('in','${p.id}')">+ Add funds</button><button class="g" onclick="pm('out','${p.id}')">− Withdraw</button><button class="x" onclick="del(()=>pdel('${p.id}'),this)">Delete</button></div></div>`).join('')||'<p class="mut">No pots yet. Create a pot such as Food Budget, then fund it from a bank account or cash.</p>')+'<p class="mut">Funds in a pot stay in their account and are simply set aside for a purpose. When recording an expense, choose Pay from pot so the pot balance decreases too.</p>'}
+function potadd(){sheet(`<h2 style="margin-top:0">New pot</h2><label for="pn">Pot name</label><input id="pn" placeholder="e.g. Food budget"><label for="pi">Icon (emoji)</label><input id="pi" value="🍚" maxlength="4"><label for="pc">Color</label><input id="pc" type="color" value="#2E86AB"><button class="p" style="width:100%;padding:13px" onclick="potsave()">Save pot</button>`)}
+function potsave(){const n=G('pn').value.trim();if(!n)return toast('Enter a pot name');S.pots.push({id:uid(),n,i:G('pi').value||'💼',c:G('pc').value,f:{}});save();closeS();render()}
+function pdel(id){const p=S.pots.find(x=>x.id===id);if(pf(p)>0)return toast('Withdraw all funds from this pot first');S.pots=S.pots.filter(x=>x.id!==id);save();render()}
+function pm(mode,id,amt){const ps=S.pots;if(!ps.length)return toast('Create a pot first');if(mode==='tr'&&ps.length<2)return toast('At least two pots are required');
+ const p=ps.find(x=>x.id===id)||ps[0],t=G('pto'),to=mode==='tr'?(t&&t.value!==p.id?t.value:ps.find(x=>x.id!==p.id).id):'';
+ const al=mode==='in'?S.acc:S.acc.filter(a=>(p.f[a.id]||0)>0);if(!al.length)return toast('This pot is empty');
+ sheet(`<h2 style="margin-top:0">${{in:'Add funds to pot',out:'Withdraw from pot',tr:'Move between pots'}[mode]}</h2>
+ <label for="pp">${mode==='in'?'Destination pot':mode==='tr'?'From pot':'Pot'}</label><select id="pp" onchange="pm('${mode}',this.value,G('pa').value)">${opts(ps,p.id,x=>x.n+' ('+rp(pf(x))+')')}</select>
+ <label for="pac">${mode==='in'?'Take from account (bank/cash)':mode==='out'?'Return to account':'Funds from account'}</label><select id="pac">${al.map(a=>`<option value="${a.id}">${esc(a.n)} (${mode==='in'?'available '+rp(bal(a)-alloc(a.id)):'in pot '+rp(p.f[a.id])})</option>`).join('')}</select>
+ ${mode==='tr'?`<label for="pto">To pot</label><select id="pto">${opts(ps.filter(x=>x.id!==p.id),to,x=>x.n)}</select>`:''}
+ <label for="pa">Amount</label><input id="pa" inputmode="numeric" placeholder="0" value="${esc(amt||'')}" oninput="fmt(this)"><button class="p" style="width:100%;padding:13px" onclick="psave('${mode}')">Save</button>`)}
+function psave(mode){const p=S.pots.find(x=>x.id===G('pp').value),a=G('pac').value,n=num(G('pa').value),q=mode==='tr'?S.pots.find(x=>x.id===G('pto').value):null;
+ if(!n)return toast('Enter an amount');
+ if(mode==='in'){if(n>bal(acc(a))-alloc(a))return toast('Insufficient available funds in account');p.f[a]=(p.f[a]||0)+n}
+ else{if(n>(p.f[a]||0))return toast('Insufficient funds in pot');p.f[a]-=n;if(q)q.f[a]=(q.f[a]||0)+n}
+ save();closeS();render();toast('Saved')}
+runRec();render();
+</script></body></html>
